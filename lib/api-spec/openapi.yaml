@@ -1,0 +1,342 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: pvz
+    description: ПВЗ analytics
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /pvz/all:
+    get:
+      operationId: listPvz
+      tags: [pvz]
+      summary: Список всех ПВЗ
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: manager
+          in: query
+          schema:
+            type: string
+        - name: segment
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Список ПВЗ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PvzRecord"
+
+  /pvz/summary:
+    get:
+      operationId: getPvzSummary
+      tags: [pvz]
+      summary: Сводные показатели
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PvzSummary"
+
+  /pvz/by-city:
+    get:
+      operationId: getPvzByCity
+      tags: [pvz]
+      summary: ПВЗ по городам
+      responses:
+        "200":
+          description: Группировка по городам
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupCount"
+
+  /pvz/by-manager:
+    get:
+      operationId: getPvzByManager
+      tags: [pvz]
+      summary: ПВЗ по менеджерам
+      responses:
+        "200":
+          description: Группировка по менеджерам
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ManagerStat"
+
+  /pvz/by-segment:
+    get:
+      operationId: getPvzBySegment
+      tags: [pvz]
+      summary: ПВЗ по сегментам
+      responses:
+        "200":
+          description: Группировка по сегментам
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupCount"
+
+  /pvz/by-status:
+    get:
+      operationId: getPvzByStatus
+      tags: [pvz]
+      summary: ПВЗ по статусам
+      responses:
+        "200":
+          description: Группировка по статусам
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupCount"
+
+  /pvz/by-contract:
+    get:
+      operationId: getPvzByContract
+      tags: [pvz]
+      summary: ПВЗ по типу договора
+      responses:
+        "200":
+          description: Группировка по типу договора
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupCount"
+
+  /pvz/growth:
+    get:
+      operationId: getPvzGrowth
+      tags: [pvz]
+      summary: Рост сети по месяцам
+      responses:
+        "200":
+          description: Ежемесячный прирост
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyGrowth"
+
+  /pvz/top-partners:
+    get:
+      operationId: getTopPartners
+      tags: [pvz]
+      summary: Топ партнёров по количеству ПВЗ
+      responses:
+        "200":
+          description: Топ партнёры
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupCount"
+
+  /pvz/by-nds:
+    get:
+      operationId: getPvzByNds
+      tags: [pvz]
+      summary: ПВЗ по наличию НДС
+      responses:
+        "200":
+          description: Группировка по НДС
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroupCount"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    PvzRecord:
+      type: object
+      properties:
+        num:
+          type: integer
+        code:
+          type: string
+        contractor:
+          type: string
+        partnerName:
+          type: string
+        contract:
+          type: string
+        newContract:
+          type: string
+        manager:
+          type: string
+        contractType:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        nds:
+          type: string
+        inn:
+          type: string
+        status:
+          type: string
+        sync:
+          type: string
+        comment:
+          type: string
+        firstOrderDate:
+          type: string
+        segment:
+          type: string
+        subarendа:
+          type: string
+        contacts:
+          type: string
+        email:
+          type: string
+        telegram:
+          type: string
+      required:
+        - num
+        - code
+        - status
+
+    PvzSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        inactive:
+          type: integer
+        cities:
+          type: integer
+        managers:
+          type: integer
+        segments:
+          type: integer
+        withNds:
+          type: integer
+        activePct:
+          type: number
+        newThisMonth:
+          type: integer
+        newThisYear:
+          type: integer
+      required:
+        - total
+        - active
+        - inactive
+        - cities
+        - managers
+        - segments
+        - withNds
+        - activePct
+        - newThisMonth
+        - newThisYear
+
+    GroupCount:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        active:
+          type: integer
+        inactive:
+          type: integer
+      required:
+        - name
+        - count
+        - active
+        - inactive
+
+    ManagerStat:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        active:
+          type: integer
+        inactive:
+          type: integer
+        cities:
+          type: integer
+      required:
+        - name
+        - count
+        - active
+        - inactive
+        - cities
+
+    MonthlyGrowth:
+      type: object
+      properties:
+        month:
+          type: string
+        new:
+          type: integer
+        cumulative:
+          type: integer
+      required:
+        - month
+        - new
+        - cumulative
